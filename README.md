@@ -20,7 +20,8 @@ correct.
 > package, both reference verifiers, their tools and their tests were written by the maintainer
 > with the help of AI tools; the maintainer's own testing, the conformance corpus included, is
 > internal verification, not an audit. The protocol's [preview limitations][preview-limitations]
-> list what this preview does not provide.
+> list what this preview does not provide, and [`STABILITY.md`][stability] what may change
+> before 1.0.0 and how a change is announced.
 
 ## How this project is built
 
@@ -366,6 +367,7 @@ any additional terms or conditions, and carries the Developer Certificate of Ori
 [introduction]: https://github.com/loquitur-dev/loquitur-protocol/blob/main/docs/specification/introduction.md
 [protocol]: https://github.com/loquitur-dev/loquitur-protocol
 [security]: https://github.com/loquitur-dev/loquitur-schemas/blob/main/SECURITY.md
+[stability]: https://github.com/loquitur-dev/loquitur-schemas/blob/main/STABILITY.md
 [contributing]: https://github.com/loquitur-dev/loquitur-schemas/blob/main/CONTRIBUTING.md
 [changelog]: https://github.com/loquitur-dev/loquitur-schemas/blob/main/CHANGELOG.md
 [conformance-consumer]: https://github.com/loquitur-dev/loquitur-schemas/blob/main/CONFORMANCE_CONSUMER.json
