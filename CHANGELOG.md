@@ -7,16 +7,21 @@ semantic versioning once the public API stabilizes.
 ## [0.1.1]
 
 A documentation release of the 0.1 preview. It corrects and adds text, and adds release and
-repository checks; it changes no rule, schema, reason-code catalog, vocabulary, corpus, vector
-or verifier behavior. The package version is 0.1.1; the code differs from 0.1.0 only in that
-number. `ERRATA.md` lists the errata of this release.
+repository checks; it changes no rule, schema, reason-code catalog, vocabulary, corpus, vector or
+verifier behavior. The package version is 0.1.1; the code of the package differs from 0.1.0 only in
+that number. `ERRATA.md` lists the errata of this release. `CONFORMANCE_CONSUMER.json` still names
+`loquitur-protocol-0.1.0` and the release set `loquitur-release-set-0.1.0`: release 0.1.1 of the
+protocol changes no normative artifact, and the corpus is the same.
 
 ### Errata
-These corrections change wording only. None changes code, a schema, the reason-code catalog,
+These corrections change wording only. None changes behavior, a schema, the reason-code catalog,
 a vocabulary or a vector.
 - `tests/signing_kit.py`: the docstring says that deterministic nonces (RFC 6979) are a choice
   of this test helper, which the protocol does not require.
 - `CONTRIBUTING.md`: pull requests are merged with *Rebase and merge* only.
+- `CONTRIBUTING.md`: Dependabot's commits carry Dependabot's own sign-off line, whose address
+  is not that of their author, and the maintainer reads each before it is merged. The earlier
+  text said that every commit carries a sign-off matching its author.
 - `CODE_OF_CONDUCT.md`: a conduct report that involves a vulnerability goes through
   `SECURITY.md`, or through a private channel agreed with the maintainer. The earlier text
   spoke of a "secure reporting channel", which `SECURITY.md` does not offer.
@@ -45,7 +50,9 @@ a vocabulary or a vector.
 ### Security
 - `SECURITY.md` and `threat-model.md` §15 of the protocol: the private key of the demo
   issuer key `demo-key-1` is in the public history of `loquitur-schemas`; the key is treated
-  as compromised, is retired and must never be trusted for anything.
+  as compromised, is retired and must never be trusted for anything. The example of the
+  trust-registry schema still lists it as `active`, as release 0.1.0 published it, since a
+  documentation release changes no schema; release 0.2 is planned to list it as `revoked`.
 
 ### Added
 - `README.md`: a section "How this project is built", the same in the four repositories.
