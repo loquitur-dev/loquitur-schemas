@@ -21,3 +21,15 @@ These correct the text of release 0.1.0.
 - `SECURITY.md` and `threat-model.md` §15 of the protocol: the private key of the demo
   issuer key `demo-key-1` is in the public history of `loquitur-schemas`; the key is treated
   as compromised, is retired and must never be trusted for anything.
+- `CODE_OF_CONDUCT.md`: a conduct report that involves a vulnerability goes through
+  `SECURITY.md`, or through a private channel agreed with the maintainer. The earlier text
+  spoke of a "secure reporting channel", which `SECURITY.md` does not offer.
+- `README.md`, "Compatibility": continuous integration runs the suite on Linux only; the
+  maintainer also runs it on Windows, with no published record. The earlier text said the
+  suite passes on Windows, which nothing published records.
+- `README.md`, "Relation to the specification": the conformance corpus holds vectors this
+  package is meant to agree with, and no test of this repository runs them. The earlier text
+  said the package is measured against the corpus.
+- `docs/maintainers/REPOSITORY_LAYOUT.md`: the twin modules are kept in step by tests of
+  `loquitur-verify-py` that compare the two repositories, and by the maintainer's checks, which
+  are not published. The earlier text said the conformance corpus runs them.

@@ -17,6 +17,18 @@ a vocabulary or a vector.
 - `tests/signing_kit.py`: the docstring says that deterministic nonces (RFC 6979) are a choice
   of this test helper, which the protocol does not require.
 - `CONTRIBUTING.md`: pull requests are merged with *Rebase and merge* only.
+- `CODE_OF_CONDUCT.md`: a conduct report that involves a vulnerability goes through
+  `SECURITY.md`, or through a private channel agreed with the maintainer. The earlier text
+  spoke of a "secure reporting channel", which `SECURITY.md` does not offer.
+- `README.md`, "Compatibility": continuous integration runs the suite on Linux only; the
+  maintainer also runs it on Windows, with no published record. The earlier text said the
+  suite passes on Windows, which nothing published records.
+- `README.md`, "Relation to the specification": the conformance corpus holds vectors this
+  package is meant to agree with, and no test of this repository runs them. The earlier text
+  said the package is measured against the corpus.
+- `docs/maintainers/REPOSITORY_LAYOUT.md`: the twin modules are kept in step by tests of
+  `loquitur-verify-py` that compare the two repositories, and by the maintainer's checks, which
+  are not published. The earlier text said the conformance corpus runs them.
 
 ### Changed
 - `SECURITY.md`: the response times are set for one maintainer with no deputy; during an
