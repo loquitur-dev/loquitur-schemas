@@ -29,6 +29,9 @@ a vocabulary or a vector.
 - `docs/maintainers/REPOSITORY_LAYOUT.md`: the twin modules are kept in step by tests of
   `loquitur-verify-py` that compare the two repositories, and by the maintainer's checks, which
   are not published. The earlier text said the conformance corpus runs them.
+- `README.md`, "Relation to the specification": the schema `$id` values and the domain prefixes,
+  whose bytes begin with `LOQUITUR`, are fixed technical constants that identify formats; they
+  are not a trademark claim and do not change if the project's name changes.
 
 ### Changed
 - `SECURITY.md`: the response times are set for one maintainer with no deputy; during an
