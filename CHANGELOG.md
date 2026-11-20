@@ -4,6 +4,15 @@ All notable changes to `loquitur-schemas` are documented in this file.
 The format follows Keep a Changelog conventions; the project targets
 semantic versioning once the public API stabilizes.
 
+## [Unreleased]
+
+### Errata
+These corrections change wording only. None changes code, a schema, the reason-code catalog,
+a vocabulary or a vector.
+- `tests/signing_kit.py`: the docstring says that deterministic nonces (RFC 6979) are a choice
+  of this test helper, which the protocol does not require.
+- `CONTRIBUTING.md`: pull requests are merged with *Rebase and merge* only.
+
 ## [0.1.0] - 2026-10-20
 
 First release of the `loquitur-schemas` package, a preview: it is not for use with real assets,
