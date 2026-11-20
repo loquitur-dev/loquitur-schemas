@@ -21,7 +21,7 @@ from loquitur.schemas.inventory import (
 def test_package_import_and_metadata() -> None:
     import loquitur.schemas as schemas
 
-    assert schemas.__version__ == "0.1.0"
+    assert schemas.__version__ == "0.1.1"
     assert schema_data_root().joinpath("README.md").is_file()
 
 
@@ -54,7 +54,7 @@ def test_load_schema_rejects_missing_and_unsafe_names() -> None:
 
 def test_cli_help_version_and_list(capsys) -> None:
     assert main(["--version"]) == 0
-    assert "loquitur-schemas 0.1.0" in capsys.readouterr().out
+    assert "loquitur-schemas 0.1.1" in capsys.readouterr().out
 
     assert main(["list"]) == 0
     out = capsys.readouterr().out

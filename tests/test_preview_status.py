@@ -16,7 +16,7 @@ def _pyproject() -> dict:
 def test_package_metadata_is_a_controlled_alpha_preview_not_production() -> None:
     project = _pyproject()["project"]
     assert project["name"] == "loquitur-schemas"
-    assert project["version"] == "0.1.0"
+    assert project["version"] == "0.1.1"
     # The description is the PyPI Summary: it must describe the package, not gate it.
     assert "TestPyPI" not in project["description"]
     assert "Loquitur" in project["description"]

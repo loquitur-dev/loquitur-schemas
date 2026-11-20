@@ -12,7 +12,7 @@ registry entry, and to build the exact bytes a signer signs. It checks form, not
 document that validates is well formed, which says nothing about whether what it states is
 correct.
 
-> **Status: preview, version 0.1.0 (Alpha).** The package is not production-ready, not for use
+> **Status: preview, version 0.1.1 (Alpha).** The package is not production-ready, not for use
 > with real assets, and not a stable public API commitment: names and behavior can change in
 > any 0.x release. It is not yet published to a package index and installs from a checkout of
 > this repository. No independent cryptographic review of this protocol or its reference
@@ -89,7 +89,7 @@ To check the install:
 loquitur-schema-validate --version
 ```
 
-It prints `loquitur-schemas 0.1.0`.
+It prints `loquitur-schemas 0.1.1`.
 <!-- lq-include-end: installation -->
 
 `python -m loquitur.schemas` runs the same command. The package installs this one command; the
@@ -306,7 +306,7 @@ specification.
 
 Three version layers are distinct:
 
-- the package version, for example `loquitur-schemas 0.1.0`;
+- the package version, for example `loquitur-schemas 0.1.1`;
 - the object `schema_version`, `v2` for the five canonical schemas and `v1` for the registry
   schemas;
 - the JSON Schema `title`, which is human-readable and carries no patch or format version.
