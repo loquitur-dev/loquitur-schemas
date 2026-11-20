@@ -1,0 +1,11 @@
+# Copyright and license of every file of this repository, in the REUSE 3.3 format
+# (https://reuse.software/spec-3.3/). NOTICE states the same in prose. No file carries a header
+# of its own: some files are bound by their digests, so the information is kept here, and this
+# file takes precedence over anything a file says.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Andrea Venè"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
