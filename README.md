@@ -314,8 +314,9 @@ Three version layers are distinct:
 ## Compatibility
 
 The package is pure Python and depends on `cryptography` and `rfc8785`. It requires Python
-3.11 or later. CI runs on Linux with Python 3.11, 3.12, 3.13 and 3.14; the suite also
-passes on Windows locally; CI does not run it there, and macOS is not tested.
+3.11 or later. Continuous integration runs the suite on Linux only, with Python 3.11, 3.12, 3.13
+and 3.14; the maintainer also runs it on Windows, with no published record, and macOS is not
+tested.
 
 ## Relation to the specification
 
@@ -324,10 +325,12 @@ normative artifact this package carries: the seven schemas, the reason-code cata
 registered vocabularies here are byte-identical copies of its files, listed in its
 `docs/specification/NORMATIVE_ARTIFACTS.json`, and the tests hold each copy to the protocol's.
 Where the two differ, the protocol is right. The `$id` of a schema names the schema, not a
-copy of it. The package is measured against the conformance corpus
-`loquitur-conformance-bdbadee7f6144d08`, which the protocol repository carries as a
-digest-pinned archive and which this repository consumes read-only;
-[`CONFORMANCE_CONSUMER.json`][conformance-consumer] pins it by name, byte count and SHA-256.
+copy of it. The
+conformance corpus `loquitur-conformance-bdbadee7f6144d08`, which the protocol repository carries
+as a digest-pinned archive, holds schema and canonicalization vectors this package is meant to
+agree with; [`CONFORMANCE_CONSUMER.json`][conformance-consumer] pins it by name, byte count and
+SHA-256. No test of this repository runs those vectors: the maintainer compares the package with
+them by checks that are not published.
 The fixtures under `tests/` test this package and define no protocol expectation. The owner the
 artifacts name, `loquitur-protocol-governance`, is a role defined in the protocol's
 `GOVERNANCE.md`, not an organization: one person maintains the project. How to run the checks
