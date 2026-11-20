@@ -321,6 +321,9 @@ jobs:
             exit 1
           fi
           echo "DCO OK: $count commit(s) inspected, each signed off by its author"
+          # The same commits are held to the commit-message rules of the project's style: commit
+          # messages are published with the repository. Dependabot's commits are exempt.
+          python3 tools/check_commit_messages.py $commits
 
   no-secret-in-dist:
     # No private key material may reach a wheel or sdist built from this
