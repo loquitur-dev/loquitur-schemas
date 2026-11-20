@@ -325,7 +325,9 @@ normative artifact this package carries: the seven schemas, the reason-code cata
 registered vocabularies here are byte-identical copies of its files, listed in its
 `docs/specification/NORMATIVE_ARTIFACTS.json`, and the tests hold each copy to the protocol's.
 Where the two differ, the protocol is right. The `$id` of a schema names the schema, not a
-copy of it. The
+copy of it. The `$id` values, like the domain prefixes of the signing messages this package
+builds, whose bytes begin with `LOQUITUR`, are fixed technical constants that identify formats:
+they are not a trademark claim, and they do not change if the project's name changes. The
 conformance corpus `loquitur-conformance-bdbadee7f6144d08`, which the protocol repository carries
 as a digest-pinned archive, holds schema and canonicalization vectors this package is meant to
 agree with; [`CONFORMANCE_CONSUMER.json`][conformance-consumer] pins it by name, byte count and
