@@ -5,7 +5,8 @@ to show that the messages it builds are the ones a signature binds, so this help
 ``cryptography`` directly. Keys are made when a test asks for one, from the operating system's
 randomness or from a test's seeded generator, and are never written or printed.
 
-Signatures are deterministic (RFC 6979) and low-S, the form the protocol accepts.
+Signatures are low-S, the form the protocol accepts; they use deterministic nonces (RFC 6979),
+a choice of this test helper that the protocol does not require.
 """
 
 from __future__ import annotations
