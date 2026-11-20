@@ -349,6 +349,11 @@ Licensed under either of
 
 at your option. [`NOTICE`][notice] names the copyright holder.
 
+Patents: the Apache License, Version 2.0 includes a patent license from each contributor (its
+section 3). The MIT license contains no express patent license, so a recipient who chooses MIT
+does not receive that patent license. The project makes no patent commitment beyond the licenses
+themselves.
+
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in
 this repository, as defined in the Apache License, Version 2.0, is dual licensed as above, without
 any additional terms or conditions, and carries the Developer Certificate of Origin sign-off that
