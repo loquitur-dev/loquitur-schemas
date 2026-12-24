@@ -197,3 +197,98 @@ def test_nested_contract_changes_are_breaking(label: str, mutate) -> None:
     assert any(finding.severity == BREAKING for finding in result.findings), (
         f"{label}: no breaking finding; got {[f.severity for f in result.findings]}"
     )
+
+
+# --------------------------------------------------------------- what the gate does not compare
+
+
+@pytest.mark.parametrize(
+    ("label", "mutate", "code", "path"),
+    [
+        (
+            "change the $id",
+            lambda s: s[_REGISTRY_ENTRY].update({"$id": "https://other.example/x"}),
+            "top_level_$id_changed",
+            "$.$id",
+        ),
+        (
+            "change the $schema",
+            lambda s: s[_REGISTRY_ENTRY].update({"$schema": "http://json-schema.org/draft-07/schema#"}),
+            "top_level_$schema_changed",
+            "$.$schema",
+        ),
+        (
+            "add a root oneOf",
+            lambda s: s[_REGISTRY_ENTRY].update(oneOf=[{"required": ["anchor"]}]),
+            "top_level_oneOf_changed",
+            "$.oneOf",
+        ),
+        (
+            "add a root minLength",
+            lambda s: s[_REGISTRY_ENTRY].update(minLength=1),
+            "top_level_minLength_changed",
+            "$.minLength",
+        ),
+        (
+            "add a root if",
+            lambda s: s[_REGISTRY_ENTRY].update({"if": {"required": ["anchor"]}, "then": {"required": ["signature"]}}),
+            "keyword_not_compared",
+            "$.if",
+        ),
+        (
+            "add a root minProperties",
+            lambda s: s[_REGISTRY_ENTRY].update(minProperties=99),
+            "keyword_not_compared",
+            "$.minProperties",
+        ),
+        (
+            "add a nested minProperties in the signature branch",
+            lambda s: _signature_branches(s)[1].update(minProperties=99),
+            "keyword_not_compared",
+            "$.properties.signature.oneOf[1].minProperties",
+        ),
+        (
+            "add a nested not",
+            lambda s: _trust_entry(s)["properties"]["status"].update({"not": {"const": "active"}}),
+            "keyword_not_compared",
+            "$.properties.entries.items.properties.status.not",
+        ),
+        (
+            "add a nested $ref",
+            lambda s: s[_VERIFICATION_SUMMARY]["properties"]["bundle_id"].update({"$ref": "#/$defs/x"}),
+            "keyword_not_compared",
+            "$.properties.bundle_id.$ref",
+        ),
+        (
+            "add a nested exclusiveMinimum",
+            lambda s: s[_VERIFICATION_SUMMARY]["properties"]["bundle_id"].update(exclusiveMinimum=1),
+            "keyword_not_compared",
+            "$.properties.bundle_id.exclusiveMinimum",
+        ),
+    ],
+)
+def test_a_change_the_gate_did_not_compare_is_breaking(label: str, mutate, code: str, path: str) -> None:
+    """The gate compares ``$id``, ``$schema`` and the root as it compares a nested schema, and a
+    keyword it does not read, at any depth, is a breaking finding rather than dropped."""
+
+    result = check_schema_compatibility(_mutated(mutate))
+
+    assert result.ok is False, f"{label}: gate reported compatible"
+    assert any(
+        finding.severity == BREAKING and finding.code == code and finding.path == path for finding in result.findings
+    ), f"{label}: {[(f.code, f.path) for f in result.findings]}"
+
+
+def test_the_cli_fails_for_a_changed_id_and_a_root_one_of(tmp_path: Path, capsys) -> None:
+    schema_data_root = Path(__file__).resolve().parents[1] / "src" / "loquitur" / "schemas" / "data"
+    current_root = tmp_path / "schemas"
+    current_root.mkdir()
+    for schema_name in PUBLIC_SCHEMA_NAMES:
+        payload = json.loads((schema_data_root / schema_name).read_text(encoding="utf-8"))
+        if schema_name == _REGISTRY_ENTRY:
+            payload["$id"] = "https://other.example/x"
+            payload["oneOf"] = [{"required": ["anchor"]}]
+        (current_root / schema_name).write_text(json.dumps(payload), encoding="utf-8")
+
+    assert main(["--current-schema-root", str(current_root)]) == 1
+    assert "schema compatibility failed" in capsys.readouterr().out

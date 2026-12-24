@@ -28,6 +28,7 @@ from typing import Any
 from ._cli_support import USAGE_ERROR, UsageErrorParser
 from .errors import LoquiturSchemasError
 from .inventory import PUBLIC_SCHEMA_NAMES, load_schema_json
+from .validator import SUPPORTED_SCHEMA_KEYWORDS
 
 BASELINE_FILENAME = "public_canonical_v0_1_0.json"
 BREAKING = "breaking"
@@ -51,6 +52,19 @@ _CONTRACT_KEYWORDS: tuple[str, ...] = (
     "uniqueItems",
     "dependentRequired",
 )
+_BRANCH_KEYWORDS: tuple[str, ...] = ("oneOf", "anyOf", "allOf")
+# The keywords the gate reads, compares or knows to be annotations. Any other keyword, at the root
+# or nested (`not`, `$ref`, `if`, `minProperties`, `patternProperties`, ...), is reported as a
+# breaking finding rather than dropped: the gate cannot say that a change to it is compatible.
+_KNOWN_KEYWORDS: frozenset[str] = (
+    SUPPORTED_SCHEMA_KEYWORDS | frozenset(_CONTRACT_KEYWORDS) | frozenset(_BRANCH_KEYWORDS)
+)
+# The dialect every schema of the baseline declares. `$schema` is not recorded in the baseline, so a
+# current schema is compared with this value.
+_BASELINE_DIALECT = "https://json-schema.org/draft/2020-12/schema"
+# The members of a schema contract that are compared one by one below; any other member is a root
+# keyword recorded only when the schema carries it, and is compared as a whole.
+_ROOT_MEMBERS: frozenset[str] = frozenset({"$id", "type", "additionalProperties", "required", "properties"})
 
 
 @dataclass(frozen=True)
@@ -175,7 +189,8 @@ def check_schema_compatibility(
     """
 
     baseline_payload = dict(baseline) if baseline is not None else load_bundled_compatibility_baseline()
-    current_snapshot = snapshot_public_canonical_contracts(current_schemas)
+    schema_map = dict(current_schemas) if current_schemas is not None else _load_bundled_schema_map()
+    current_snapshot = snapshot_public_canonical_contracts(schema_map)
 
     baseline_schemas = baseline_payload.get("schemas")
     current_schema_contracts = current_snapshot.get("schemas")
@@ -202,6 +217,7 @@ def check_schema_compatibility(
         if not isinstance(baseline_contract, dict) or not isinstance(current_contract, dict):
             raise SchemaCompatibilityError(f"invalid schema contract in compatibility payload: {schema_name}")
         findings.extend(_compare_schema_contract(str(schema_name), baseline_contract, current_contract))
+        findings.extend(_uncompared_findings(str(schema_name), schema_map[schema_name]))
 
     breaking = tuple(finding for finding in findings if finding.severity == BREAKING)
     return CompatibilityReport(
@@ -256,7 +272,7 @@ def _schema_contract(schema_name: str, schema: Mapping[str, Any]) -> dict[str, A
     required = schema.get("required", [])
     if not isinstance(required, list) or not all(isinstance(item, str) for item in required):
         raise SchemaCompatibilityError(f"public schema has invalid required list: {schema_name}")
-    return {
+    contract: dict[str, Any] = {
         "$id": schema.get("$id"),
         "type": schema.get("type"),
         "additionalProperties": schema.get("additionalProperties"),
@@ -267,6 +283,12 @@ def _schema_contract(schema_name: str, schema: Mapping[str, Any]) -> dict[str, A
             if isinstance(property_name, str)
         },
     }
+    # The rest of the root contract, reduced as a nested schema is, and recorded only when the
+    # schema carries it, so that a schema without it has the snapshot it always had: a root
+    # `oneOf` or `minLength` is compared like the members above.
+    root = _property_contract({key: value for key, value in schema.items() if key not in _ROOT_MEMBERS})
+    contract.update(root)
+    return contract
 
 
 def _property_contract(schema: Any) -> dict[str, Any]:
@@ -331,7 +353,8 @@ def _compare_schema_contract(
     current: Mapping[str, Any],
 ) -> list[CompatibilityFinding]:
     findings: list[CompatibilityFinding] = []
-    for key in ("type", "additionalProperties"):
+    root_keys = sorted((set(baseline) | set(current)) - (_ROOT_MEMBERS - {"$id", "type", "additionalProperties"}))
+    for key in root_keys:
         if baseline.get(key) != current.get(key):
             findings.append(
                 CompatibilityFinding(
@@ -413,6 +436,51 @@ def _compare_schema_contract(
                 )
             )
     return findings
+
+
+def _uncompared_findings(schema_name: str, schema: Any) -> list[CompatibilityFinding]:
+    """A breaking finding for a dialect other than the baseline's and for every keyword the gate
+    does not read, at any depth the gate descends to."""
+    findings: list[CompatibilityFinding] = []
+    if isinstance(schema, dict) and schema.get("$schema") != _BASELINE_DIALECT:
+        findings.append(
+            CompatibilityFinding(
+                severity=BREAKING,
+                schema_name=schema_name,
+                path="$.$schema",
+                code="top_level_$schema_changed",
+                message="top-level $schema changed for stable public schema",
+                baseline=_BASELINE_DIALECT,
+                current=schema.get("$schema"),
+            )
+        )
+    pending: list[tuple[str, Any]] = [("$", schema)]
+    while pending:
+        path, node = pending.pop()
+        if not isinstance(node, dict):
+            continue
+        for key in sorted(str(key) for key in node if str(key) not in _KNOWN_KEYWORDS):
+            findings.append(
+                CompatibilityFinding(
+                    severity=BREAKING,
+                    schema_name=schema_name,
+                    path=f"{path}.{key}",
+                    code="keyword_not_compared",
+                    message=f"schema keyword the compatibility gate does not compare: {key}",
+                    current=_normalize_json(node[key]),
+                )
+            )
+        nested = node.get("properties")
+        if isinstance(nested, dict):
+            pending.extend((f"{path}.properties.{name}", child) for name, child in nested.items())
+        for key in ("items", "additionalProperties"):
+            if isinstance(node.get(key), dict):
+                pending.append((f"{path}.{key}", node[key]))
+        for key in _BRANCH_KEYWORDS:
+            branches = node.get(key)
+            if isinstance(branches, list):
+                pending.extend((f"{path}.{key}[{index}]", child) for index, child in enumerate(branches))
+    return sorted(findings, key=lambda finding: finding.path)
 
 
 def _as_mapping(value: Any, label: str) -> Mapping[str, Any]:

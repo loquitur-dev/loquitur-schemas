@@ -268,7 +268,9 @@ python -m loquitur.schemas.compatibility --json
 The command compares the bundled schemas, or those under `--current-schema-root`, with the
 bundled `public_canonical_v0_1_0` baseline, for use as a CI gate when a schema changes. It
 exits `0` when nothing breaks compatibility, `1` when a change does, and `64` on a usage error
-or a file it cannot read. `--allow-breaking` turns a breaking change into exit `0` only together
+or a file it cannot read. It compares each schema's `$id`, its root and every nested schema it
+descends to, and counts as breaking a `$schema` other than Draft 2020-12 and any keyword it does
+not compare, such as `not`, `$ref` or `minProperties`, rather than dropping it. `--allow-breaking` turns a breaking change into exit `0` only together
 with `--changelog` naming a non-empty changelog file.
 
 ## Reason-code catalog
