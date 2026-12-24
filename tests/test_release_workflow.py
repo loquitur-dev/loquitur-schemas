@@ -385,8 +385,15 @@ def test_a_dry_run_that_attests_nothing_says_so_in_its_last_step() -> None:
 def test_preflight_accepts_the_tag_of_the_package_version() -> None:
     version = release_build.package_version()
     assert release_build.preflight(None) == []
-    assert release_build.preflight(f"v{version}") == []
     assert release_build.changelog_section(version)
+    # The heading is dated in the last commit before the tag, so until then the tree is refused
+    # under its own tag for that reason alone.
+    if release_build.changelog_date(version) is None:
+        assert release_build.preflight(f"v{version}") == [
+            f"CHANGELOG.md heading '## [{version}]' carries no date; a release tag needs '## [{version}] - YYYY-MM-DD'"
+        ]
+    else:
+        assert release_build.preflight(f"v{version}") == []
 
 
 @pytest.mark.parametrize("tag", ["v9.9.9", "0.1.0", "v0.1", "v0.1.0-rc1", "v00.1.0", "V0.1.0", "v0.1.0 "])
@@ -415,8 +422,29 @@ def _tree(tmp_path: Path, heading: str) -> Path:
 @pytest.mark.parametrize("heading", ["## [9.9.9]", "## [9.9.9] - 2026-10-05"])
 def test_preflight_accepts_the_plain_and_the_dated_heading(tmp_path: Path, heading: str) -> None:
     root = _tree(tmp_path, heading)
-    assert release_build.preflight("v9.9.9", root) == []
+    assert release_build.preflight(None, root) == []
     assert release_build.changelog_section("9.9.9", root) == "- something"
+
+
+def test_a_tag_needs_the_dated_heading(tmp_path: Path) -> None:
+    """The release steps date the heading before the tag; a tag on an undated one is refused."""
+    root = _tree(tmp_path, "## [9.9.9] - 2026-10-05")
+    assert release_build.changelog_date("9.9.9", root) == "2026-10-05"
+    assert release_build.preflight("v9.9.9", root) == []
+    root = _tree(tmp_path, "## [9.9.9]")
+    assert release_build.changelog_date("9.9.9", root) is None
+    assert release_build.preflight("v9.9.9", root) == [
+        "CHANGELOG.md heading '## [9.9.9]' carries no date; a release tag needs '## [9.9.9] - YYYY-MM-DD'"
+    ]
+
+
+@pytest.mark.parametrize("date", ["2026-02-30", "2026-13-01", "0000-01-01"])
+def test_a_tag_needs_a_date_of_the_calendar(tmp_path: Path, date: str) -> None:
+    root = _tree(tmp_path, f"## [9.9.9] - {date}")
+    assert release_build.preflight(None, root) == []
+    assert release_build.preflight("v9.9.9", root) == [
+        f"CHANGELOG.md heading '## [9.9.9] - {date}' names no calendar day"
+    ]
 
 
 @pytest.mark.parametrize(
@@ -454,7 +482,7 @@ def test_preflight_refuses_a_version_without_a_changelog_section(tmp_path: Path)
 @pytest.mark.parametrize("module", ["9.9.8", "9.9.9.dev0", None], ids=["older", "suffixed", "absent"])
 def test_preflight_refuses_a_package_version_other_than_pyproject_s(tmp_path: Path, module: str | None) -> None:
     """The CLIs print `__version__`, so a release whose module says another version is refused."""
-    root = _tree(tmp_path, "## [9.9.9]")
+    root = _tree(tmp_path, "## [9.9.9] - 2026-10-05")
     init = root / release_build.PACKAGE_INIT
     if module is None:
         init.write_text('"""The package."""\n', encoding="utf-8")

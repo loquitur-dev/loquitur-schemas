@@ -26,7 +26,9 @@ one: see [Publishing to PyPI later](#publishing-to-pypi-later).
   key on the maintainer's GitHub account.
 - It names a commit on the default branch.
 - It names the version in `pyproject.toml`, which is also the package's `__version__`, and
-  `CHANGELOG.md` has a section headed exactly `## [X.Y.Z]` or `## [X.Y.Z] - YYYY-MM-DD`.
+  `CHANGELOG.md` has a section headed exactly `## [X.Y.Z] - YYYY-MM-DD`, with a day of the
+  calendar. The default branch carries the undated heading `## [X.Y.Z]` until the last commit
+  before the tag; `preflight` accepts it without `--tag` and refuses it with one.
 - It is never moved and never deleted. A release that turns out wrong is followed by a new
   version, not by a tag pointing somewhere else.
 
@@ -54,7 +56,8 @@ only for what it needs.
 
 1. **verify** (`contents: read`) runs `python tools/release_build.py preflight --tag vX.Y.Z`,
    which checks that the tag names the version in `pyproject.toml`, that the package's
-   `__version__` is that version and that `CHANGELOG.md` has a section for it, and hands the
+   `__version__` is that version and that `CHANGELOG.md` has a section for it under a dated
+   heading, and hands the
    version to the later jobs. It then asks the GitHub API whether the tag is annotated, whether
    it names the commit being built and whether its signature is verified, and checks that the
    commit is on the default branch. Every later job waits for it, so a bad tag stops the run
