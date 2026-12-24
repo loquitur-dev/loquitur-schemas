@@ -216,3 +216,39 @@ def test_a_missing_compiler_skips_by_default_and_fails_when_required(tmp_path: P
     required = _run_compile_test_without_a_compiler(tmp_path / "required", require=True)
     assert required.returncode == 1 and "1 failed" in required.stdout, required.stdout + required.stderr
     assert REQUIRE_TSC_ENV in required.stdout
+
+
+def test_only_a_one_of_is_declared_unknown_and_a_schema_with_nothing_to_map_is_refused() -> None:
+    """``oneOf`` is declared ``unknown`` on purpose, and only ``RegistryEntry.signature`` uses it; a
+    property schema with no const, enum, type or oneOf raises the documented error instead."""
+    from loquitur.schemas.typescript import TypeScriptGenerationError, _schema_to_typescript
+
+    unknown = [line.strip() for line in generate_typescript_declarations().splitlines() if line.endswith(": unknown;")]
+    assert unknown == ["signature?: unknown;"]
+    assert _schema_to_typescript({"oneOf": [{"type": "null"}, {"type": "object"}]}) == "unknown"
+    for schema in ({}, {"description": "no shape"}, {"not": {"type": "null"}}, {"anyOf": [{"type": "string"}]}):
+        with pytest.raises(TypeScriptGenerationError, match="no const, enum, type or oneOf"):
+            _schema_to_typescript(schema)
+
+
+def test_a_property_with_a_named_type_is_held_to_its_schema() -> None:
+    """``status`` and ``verdict`` take the exported alias only where the schema admits exactly its
+    values; a schema that cannot be mapped is refused under these names as under any other."""
+    from loquitur.schemas.typescript import TypeScriptGenerationError, _render_interface
+    from loquitur.schemas.verification_vocabulary import REGISTRY_VERDICTS, VERIFICATION_STATUSES
+
+    for interface, name, alias, values in (
+        ("VerificationReceipt", "status", "VerificationStatus", VERIFICATION_STATUSES),
+        ("VerificationSummary", "status", "VerificationStatus", VERIFICATION_STATUSES),
+        ("RegistryEntry", "verdict", "RegistryVerdict", REGISTRY_VERDICTS),
+    ):
+
+        def rendered(schema: object, interface: str = interface, name: str = name) -> str:
+            return _render_interface(interface, {"properties": {name: schema}, "required": [name]})[1]
+
+        assert rendered({"enum": list(values)}) == f"  {name}: {alias};"
+        assert rendered({"enum": [*values, "other"]}).endswith('| "other";')
+        assert rendered({"type": "string"}) == f"  {name}: string;"
+        for schema in ({}, {"description": "no shape"}, {"anyOf": [{"type": "string"}]}):
+            with pytest.raises(TypeScriptGenerationError, match="no const, enum, type or oneOf"):
+                rendered(schema)

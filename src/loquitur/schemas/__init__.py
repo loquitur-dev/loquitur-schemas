@@ -297,4 +297,4 @@ __all__ = [
     "registry_verdict_supported",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

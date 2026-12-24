@@ -35,9 +35,9 @@ Six modules of this package have a counterpart in `loquitur-verify` (`loquitur.v
 The duplication is deliberate. `loquitur-verify` must not import `loquitur-schemas` at run time:
 a third party re-verifies a verdict with an implementation that shares no code with the one that
 produced the document, and a verifier that borrowed these modules would inherit their defects.
-The conformance corpus keeps the twins in step, running the same cases through both and holding
-each to the rules the case declares. A change to a twin is therefore made in both repositories
-together.
+The twins are kept in step by tests of `loquitur-verify-py` that compare the two repositories
+when both are checked out side by side, and by the maintainer's own conformance checks, which are
+not published. A change to a twin is therefore made in both repositories together.
 
 ## Namespace
 

@@ -85,8 +85,14 @@ def load_typescript_declaration_manifest(
 def generate_typescript_declarations() -> str:
     """Return the TypeScript declarations of every bundled public schema.
 
+    A property whose schema is a ``oneOf`` of shapes and carries no ``const``, ``enum`` or
+    ``type`` of its own is declared ``unknown``: the generator does not map ``oneOf`` to a
+    union. In the bundled schemas that is ``RegistryEntry.signature`` alone, whose shape the
+    schema and the verifiers hold.
+
     Raises:
-        TypeScriptGenerationError: If a bundled schema uses a construct the generator does not map.
+        TypeScriptGenerationError: If a bundled schema uses a construct the generator does not map,
+            a schema with no ``const``, ``enum``, ``type`` or ``oneOf`` among them.
     """
     lines: list[str] = [
         "// Generated from loquitur-schemas bundled JSON Schemas.",
@@ -201,17 +207,21 @@ def _render_interface(interface_name: str, schema: Mapping[str, Any]) -> list[st
                 f"property {property_name!r} in {interface_name} is not a JSON Schema object"
             )
         optional = "" if property_name in required_set else "?"
+        # The schema is mapped first, so one that cannot be is refused whatever the property is called.
+        rendered = _schema_to_typescript(property_schema)
         if property_name == "status" and interface_name in {"VerificationReceipt", "VerificationSummary"}:
-            rendered = "VerificationStatus"
+            rendered = _named_union(rendered, "VerificationStatus", VERIFICATION_STATUSES)
         elif property_name == "verdict" and interface_name == "RegistryEntry":
-            # Byte-identical to REGISTRY_VERDICTS, so naming the alias here narrows nothing
-            # and ties the field to the exported RegistryVerdict type.
-            rendered = "RegistryVerdict"
-        else:
-            rendered = _schema_to_typescript(property_schema)
+            rendered = _named_union(rendered, "RegistryVerdict", REGISTRY_VERDICTS)
         lines.append(f"  {_quote_property_name(property_name)}{optional}: {rendered};")
     lines.append("}")
     return lines
+
+
+def _named_union(rendered: str, alias: str, values: Sequence[str]) -> str:
+    """The exported ``alias`` for a property whose schema admits exactly ``values``, which ties the
+    field to that type and narrows nothing; for any other schema, the type the schema gives."""
+    return alias if set(rendered.split(" | ")) == set(_literal_union(values).split(" | ")) else rendered
 
 
 def _schema_to_typescript(schema: Mapping[str, Any]) -> str:
@@ -227,7 +237,10 @@ def _schema_to_typescript(schema: Mapping[str, Any]) -> str:
         return _dedupe_union(_single_type_to_typescript(item, schema) for item in schema_type)
     if isinstance(schema_type, str):
         return _single_type_to_typescript(schema_type, schema)
-    return "unknown"
+    if isinstance(schema.get("oneOf"), list):
+        # Declared, not mapped: see generate_typescript_declarations.
+        return "unknown"
+    raise TypeScriptGenerationError(f"schema has no const, enum, type or oneOf to map: {sorted(schema)}")
 
 
 def _single_type_to_typescript(schema_type: str, schema: Mapping[str, Any]) -> str:

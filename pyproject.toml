@@ -6,14 +6,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loquitur-schemas"
-version = "0.1.0"
+version = "0.1.1"
 description = "JSON Schemas, reason-code catalog and registered vocabularies of the Loquitur protocol, with a validator and the registry signing message (preview)."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-  # >=48.0.1 is a SECURITY floor: wheels before it statically link an OpenSSL
-  # affected by GHSA-537c-gmf6-5ccf.
-  "cryptography>=48.0.1,<51",
+  # >=50.0.0 is a SECURITY floor, the first release with no known advisory: wheels
+  # before 48.0.1 statically link an OpenSSL affected by GHSA-537c-gmf6-5ccf, and
+  # releases before 50.0.0 are affected by GHSA-m2h6-j472-rp4c and
+  # GHSA-jwv3-5hgf-82ww (X.509 verification, fixed in 49.0.0) and GHSA-g6cj-pr64-35w5
+  # (PKCS#7 decryption, fixed in 50.0.0). This package calls none of those three.
+  "cryptography>=50.0.0,<51",
   # The release the canonical bytes are tested against, and its minor line: a 0.x minor
   # release may change the serialization this package hashes and signs.
   "rfc8785>=0.1.4,<0.2",

@@ -1,7 +1,7 @@
 # Loquitur public schema data
 
 This package data directory bundles the public Loquitur protocol schemas that
-`loquitur-schemas 0.1.0` ships.
+`loquitur-schemas 0.1.1` ships.
 
 The canonical URI identity base for bundled public schemas is:
 
