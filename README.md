@@ -168,19 +168,18 @@ Exit codes:
 ## Use from Python
 
 Everything the commands do is importable from `loquitur.schemas`, which is typed (`py.typed`).
-Run from the checkout, this validates a registry entry and computes its two digests:
+Run from the checkout, this reads a registry entry under the protocol's input rules, validates it
+and computes its two digests:
 
 ```python
-import json
-from pathlib import Path
-
 from loquitur.schemas import (
+    load_json_document,
     registry_entry_hash,
     registry_entry_signing_payload_hash,
     validate_instance,
 )
 
-entry = json.loads(Path("tests/fixtures/registry_entry.valid.json").read_text(encoding="utf-8"))
+entry = load_json_document("tests/fixtures/registry_entry.valid.json")
 
 result = validate_instance("registry_entry", entry)
 assert result.ok
@@ -191,8 +190,16 @@ print(registry_entry_hash(entry))  # SHA-256 URI of the entry's RFC 8785 bytes, 
 print(registry_entry_signing_payload_hash(entry))  # SHA-256 URI of the exact bytes a signer signs
 ```
 
-`validate_instance` takes a schema filename or an `object_type`, as the command does, and
-returns a `ValidationResult`.
+`load_json_document` reads a file as the command does, and raises `SchemaValidationUsageError`
+for anything the protocol's input rules refuse (`canonicalization-and-hashing.md` in the
+specification): bytes that are not UTF-8, a duplicate member name, an integer beyond 2^53 - 1, a
+number with excess precision, a lone surrogate or a noncharacter, among others.
+`validate_instance` takes a schema filename or an `object_type`, as the command does, and returns
+a `ValidationResult`. It checks a Python value against the schema, the calendar of its instants
+included, and not against those input rules: a value decoded with `json.loads`, or built in memory, can be valid under the schema
+and still hold what reading it from a file refuses, and `json.loads` keeps the last of two
+duplicate members and rounds excess precision before anything can see it. Read a document with
+`load_json_document` when what you validate must also be valid input.
 
 `canonicalize_registry_entry_signing_payload(entry)` returns the signing-message bytes
 themselves, `registry_entry_signing_payload_v2`: a fixed binary domain prefix followed by the

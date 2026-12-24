@@ -41,3 +41,9 @@ These correct the text of release 0.1.0.
 - `README.md`, "Relation to the specification": the schema `$id` values and the domain prefixes,
   whose bytes begin with `LOQUITUR`, are fixed technical constants that identify formats; they
   are not a trademark claim and do not change if the project's name changes.
+- `README.md`, "Use from Python": the example reads the document with `load_json_document`,
+  which applies the protocol's input rules, and the text says that `validate_instance` checks a
+  Python value against the schema and not against those rules, so that a value decoded with
+  `json.loads` or built in memory can pass it and still be refused when read from a file. The
+  earlier example decoded the document with `json.loads`. `tests/test_object_api_boundary.py`
+  holds three such values.
