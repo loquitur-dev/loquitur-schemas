@@ -12,7 +12,8 @@ checksum file there.
 
 `version` prints the package version. `preflight` checks that the package version is the
 `__version__` of the package, that it has a section in CHANGELOG.md and, given a tag, that the
-tag is `v` followed by that version. `build` builds the sdist and the wheel from a clean tree
+tag is `v` followed by that version and that the section's heading carries the date of the
+release, `## [X.Y.Z] - YYYY-MM-DD`. `build` builds the sdist and the wheel from a clean tree
 and holds the wheel to `src/`. `sums` writes `SHA256SUMS` over every file in the directory, in
 the format `sha256sum -c` reads.
 """
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import datetime
 import hashlib
 import os
 import re
@@ -77,17 +79,28 @@ def changelog_section(version: str, root: Path = ROOT) -> str:
     The heading is exactly `## [X.Y.Z]`, or `## [X.Y.Z] - YYYY-MM-DD` with an ASCII hyphen, the
     dated form a published copy carries. Any other heading names no section.
     """
-    heading = re.compile(rf"## \[{re.escape(version)}\](?: - \d{{4}}-\d{{2}}-\d{{2}})?", re.ASCII)
+    return _changelog_heading(version, root)[1]
+
+
+def changelog_date(version: str, root: Path = ROOT) -> str | None:
+    """Return the date of the CHANGELOG heading for `version`, or None when it carries none."""
+    return _changelog_heading(version, root)[0]
+
+
+def _changelog_heading(version: str, root: Path) -> tuple[str | None, str]:
+    """The date of the heading for `version`, if any, and the body of its section."""
+    heading = re.compile(rf"## \[{re.escape(version)}\](?: - (\d{{4}}-\d{{2}}-\d{{2}}))?", re.ASCII)
     lines = (root / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
     for index, line in enumerate(lines):
-        if heading.fullmatch(line):
+        found = heading.fullmatch(line)
+        if found:
             body: list[str] = []
             for following in lines[index + 1 :]:
                 if following.startswith("## "):
                     break
                 body.append(following)
-            return "\n".join(body).strip()
-    return ""
+            return found[1], "\n".join(body).strip()
+    return None, ""
 
 
 def preflight(tag: str | None, root: Path = ROOT) -> list[str]:
@@ -101,14 +114,32 @@ def preflight(tag: str | None, root: Path = ROOT) -> list[str]:
         problems.append(
             f"{PACKAGE_INIT.as_posix()} __version__ {declared!r} is not the pyproject.toml version {version!r}"
         )
-    if not changelog_section(version, root):
+    date, section = _changelog_heading(version, root)
+    if not section:
         problems.append(f"CHANGELOG.md has no non-empty section headed '## [{version}]'")
     if tag is not None:
         if not TAG_PATTERN.fullmatch(tag):
             problems.append(f"tag {tag!r} is not vX.Y.Z")
         elif tag != f"v{version}":
             problems.append(f"tag {tag!r} does not name the package version {version!r}")
+        # The release steps date the heading in the last commit before the tag; a tag on an
+        # undated heading would publish a section that names no release date, and is never moved.
+        if section and date is None:
+            problems.append(
+                f"CHANGELOG.md heading '## [{version}]' carries no date; "
+                f"a release tag needs '## [{version}] - YYYY-MM-DD'"
+            )
+        elif section and date is not None and not _is_calendar_date(date):
+            problems.append(f"CHANGELOG.md heading '## [{version}] - {date}' names no calendar day")
     return problems
+
+
+def _is_calendar_date(text: str) -> bool:
+    try:
+        datetime.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def build(outdir: Path, root: Path = ROOT) -> list[Path]:

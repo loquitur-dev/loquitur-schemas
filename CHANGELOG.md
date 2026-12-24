@@ -75,6 +75,10 @@ a vocabulary or a vector.
   and address, is not held to a sign-off that matches its author, as `CONTRIBUTING.md` says of
   Dependabot's commits; every other commit still is. `tests/test_release_workflow.py` runs the
   step over commits it makes.
+- `tools/release_build.py`: `preflight --tag` refuses a `CHANGELOG.md` heading without a date,
+  or with a date that names no day of the calendar, as the release steps of
+  `docs/maintainers/releasing.md` already required; without `--tag` the undated heading the
+  default branch carries before a release still passes. The tag rule of the same page says so.
 
 ### Fixed
 - `loquitur-schema-validate`: the text output escapes every character that is not printable in
