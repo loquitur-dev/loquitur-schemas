@@ -57,3 +57,10 @@ These correct the text of release 0.1.0.
   of `reason_codes` to the catalog's codes, VG-2, as `verdict-grounds.md` states, and that the
   other five rules are applied by this module alone. The earlier text said the schema carries
   VG-1 only.
+- `src/loquitur/schemas/registry_signing.py` and `README.md`, "Use from Python": the
+  signing-message functions hold an entry to its schema, the calendar rule for its instants and
+  input strictness, and not to the rest of its contract (`registry-link.md` §2 of the protocol):
+  an entry whose free string is made only of whitespace, or whose verdict is not the one its
+  reason codes derive (VG-3, VG-4), still yields a signing message, which both verifiers refuse.
+  The earlier module docstring said that an entry the verifiers refuse never yields a signing
+  message.
