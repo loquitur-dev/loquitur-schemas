@@ -12,11 +12,13 @@ SRC = ROOT / "src" / "loquitur" / "schemas" / "registry_signing.py"
 PYPROJECT = ROOT / "pyproject.toml"
 
 
-# Wheels below this floor statically link an OpenSSL affected by GHSA-537c-gmf6-5ccf.
+# The first release with no known advisory: wheels before 48.0.1 statically link an OpenSSL
+# affected by GHSA-537c-gmf6-5ccf, and releases before 50.0.0 are affected by
+# GHSA-m2h6-j472-rp4c, GHSA-jwv3-5hgf-82ww and GHSA-g6cj-pr64-35w5.
 # Asserted as a minimum rather than an exact literal: pinning the literal here would
 # make every legitimate security upgrade fail the suite, which is precisely the
 # brittleness that discourages patching.
-MINIMUM_SECURE_CRYPTOGRAPHY = (48, 0, 1)
+MINIMUM_SECURE_CRYPTOGRAPHY = (50, 0, 0)
 
 
 def test_runtime_dependency_declares_native_crypto_backend() -> None:
@@ -32,8 +34,8 @@ def test_runtime_dependency_declares_native_crypto_backend() -> None:
     floor += (0,) * (3 - len(floor))
     assert floor >= MINIMUM_SECURE_CRYPTOGRAPHY, (
         f"cryptography floor {floor} is below the security floor "
-        f"{MINIMUM_SECURE_CRYPTOGRAPHY} (GHSA-537c-gmf6-5ccf): an integrator installing this "
-        "package would receive a statically linked OpenSSL with a known vulnerability"
+        f"{MINIMUM_SECURE_CRYPTOGRAPHY}: an integrator installing this package could receive a "
+        "release with a known advisory"
     )
 
 

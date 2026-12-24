@@ -65,3 +65,17 @@ Environment variables the suite reads:
 | `LOQUITUR_REQUIRE_TSC=1` | The test that compiles the shipped TypeScript declarations fails instead of skipping when no `tsc` is on `PATH`. CI installs TypeScript 5.9.3. |
 
 [`TEST_OWNERSHIP.md`](TEST_OWNERSHIP.md) says which surfaces these tests cover.
+
+## Dependency advisories
+
+The `dependency-audit` job of `ci.yml` runs `pip-audit` (pinned) over the dependencies a fresh install of the package resolves and fails on any
+known advisory. It reads the free PyPI and OSV advisory databases; no account or paid service is
+involved. To run it locally:
+
+```bash
+python -m pip install pip-audit==2.10.1
+pip-audit --strict .
+```
+
+The job runs on a push, on a pull request and before a release, not on a schedule, so an advisory
+published after a run is found by the next one.
