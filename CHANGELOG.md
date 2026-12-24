@@ -6,12 +6,13 @@ semantic versioning once the public API stabilizes.
 
 ## [0.1.1]
 
-A documentation release of the 0.1 preview. It corrects and adds text, and adds release and
-repository checks; it changes no rule, schema, reason-code catalog, vocabulary, corpus, vector or
-verifier behavior. The package version is 0.1.1; the code of the package differs from 0.1.0 only in
-that number. `ERRATA.md` lists the errata of this release. `CONFORMANCE_CONSUMER.json` still names
-`loquitur-protocol-0.1.0` and the release set `loquitur-release-set-0.1.0`: release 0.1.1 of the
-protocol changes no normative artifact, and the corpus is the same.
+A documentation release of the 0.1 preview, with one fix of the text output of
+`loquitur-schema-validate`. It corrects and adds text, and adds release and repository checks; it
+changes no rule, schema, reason-code catalog, vocabulary, corpus, vector or verifier behavior. The
+package version is 0.1.1; the code of the package differs from 0.1.0 in that number and in the
+fix listed under "Fixed". `ERRATA.md` lists the errata of this release. `CONFORMANCE_CONSUMER.json`
+still names `loquitur-protocol-0.1.0` and the release set `loquitur-release-set-0.1.0`: release
+0.1.1 of the protocol changes no normative artifact, and the corpus is the same.
 
 ### Errata
 These corrections change wording only. None changes behavior, a schema, the reason-code catalog,
@@ -57,6 +58,16 @@ a vocabulary or a vector.
   and address, is not held to a sign-off that matches its author, as `CONTRIBUTING.md` says of
   Dependabot's commits; every other commit still is. `tests/test_release_workflow.py` runs the
   step over commits it makes.
+
+### Fixed
+- `loquitur-schema-validate`: the text output escapes every character that is not printable in
+  the error paths and messages it prints, which carry member names the author of the document
+  chose, and in the usage errors it prints, and a character the output's encoding cannot carry is
+  written as a backslash escape. A member name could before add a line that read exactly as
+  `schema validation ok: ...`, send escape sequences to the terminal, or, on an output encoded in
+  a Windows code page, end the command with a traceback. The exit status was and is `1` for a
+  document the schema rejects, and the `--json` output is unchanged.
+  `tests/test_cli_output_escaping.py` holds each case.
 
 ### Security
 - `SECURITY.md` and `threat-model.md` §15 of the protocol: the private key of the demo
