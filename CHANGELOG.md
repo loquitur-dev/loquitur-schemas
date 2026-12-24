@@ -10,7 +10,7 @@ A documentation release of the 0.1 preview, with one fix of the text output of
 `loquitur-schema-validate`. It corrects and adds text, and adds release and repository checks; it
 changes no rule, schema, reason-code catalog, vocabulary, corpus, vector or verifier behavior. The
 package version is 0.1.1; the code of the package differs from 0.1.0 in that number, in the fix
-listed under "Fixed" and in the docstrings of two modules listed under "Errata". `ERRATA.md` lists
+listed under "Fixed" and in the docstrings of three modules listed under "Errata". `ERRATA.md` lists
 the errata of this release. `CONFORMANCE_CONSUMER.json` still names `loquitur-protocol-0.1.0` and
 the release set `loquitur-release-set-0.1.0`: release 0.1.1 of the protocol changes no normative
 artifact, and the corpus is the same.
@@ -55,6 +55,13 @@ a vocabulary or a vector.
   of `reason_codes` to the catalog's codes, VG-2, as `verdict-grounds.md` states, and that the
   other five rules are applied by this module alone. The earlier text said the schema carries
   VG-1 only.
+- `src/loquitur/schemas/registry_signing.py` and `README.md`, "Use from Python": the
+  signing-message functions hold an entry to its schema, the calendar rule for its instants and
+  input strictness, and not to the rest of its contract (`registry-link.md` §2 of the protocol):
+  an entry whose free string is made only of whitespace, or whose verdict is not the one its
+  reason codes derive (VG-3, VG-4), still yields a signing message, which both verifiers refuse.
+  The earlier module docstring said that an entry the verifiers refuse never yields a signing
+  message.
 
 ### Changed
 - `SECURITY.md`: the response times are set for one maintainer with no deputy; during an

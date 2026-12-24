@@ -207,6 +207,14 @@ RFC 8785 canonical encoding of a closed signing envelope (`signing-envelope-v2.m
 specification). The protocol defines no earlier signing payload, so a signature object without
 `payload_id` and `payload_version` breaks the registry entry's contract.
 
+The signing-message functions refuse an entry that breaks its schema, the calendar rule for its
+instants or input strictness. They do not check the rest of the entry's contract
+(`registry-link.md` section 2): a free string such as `issuer_key_id` or `policy_id` made only of
+whitespace, or a verdict that is not the one its reason codes derive (rules VG-3 and VG-4 of
+`verdict-grounds.md`), such as `PASS` with `AUTHORIZATION_ISSUER_KEY_REVOKED`. Such an entry
+still yields a signing message, and both verifiers refuse it; a signer checks those two rules
+itself before it signs.
+
 ### The trust-registry root signature
 
 A trust registry is authenticated by a signature of a root key distributed out of band

@@ -1,8 +1,12 @@
 """The registry-entry signing message, validated, and the ECDSA reference check.
 
 This module builds the exact bytes an issuer signs over a registry entry (signing envelope
-v2, defined in ``signing_envelope``) after holding the entry to the schema and to input
-strictness, so an entry the verifiers refuse never yields a signing message. It takes no
+v2, defined in ``signing_envelope``) after holding the entry to the schema, with the calendar
+rule for its instants, and to input strictness. That is not the whole of the entry's contract
+(registry-link.md section 2): a free string made only of the whitespace set W, and a verdict
+that is not the one its reason codes derive (VG-3 and VG-4 of verdict-grounds.md), are not
+checked here, and an entry that breaks either still yields a signing message, which both
+verifiers then refuse. A signer holds the entry to those two rules itself. It takes no
 private key and produces no signature: signing tools are not part of this package.
 
 It verifies nothing a protocol document specifies: the signature step of a registry entry,
@@ -84,8 +88,8 @@ def _validate_registry_entry(entry: Mapping[str, Any]) -> dict[str, Any]:
         raise RegistrySigningError("registry entry must be a mapping/object")
     normalized = dict(entry)
     # The schema with the calendar rule for its instants, and then what the verifiers refuse
-    # at load beyond it: a value that breaks input strictness. An entry the verifiers refuse
-    # never yields a signing message.
+    # at load beyond it: a value that breaks input strictness. The free strings and the verdict's
+    # grounds, the rest of the entry's contract, are not checked here (see the module docstring).
     result = validate_instance("registry_entry", normalized)
     if not result.ok:
         errors = "; ".join(f"{error.path}:{error.code}" for error in result.errors)
