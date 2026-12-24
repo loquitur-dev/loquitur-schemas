@@ -165,9 +165,12 @@ maintainer's public key.
 
 - An attestation says where and from what a file was built: this repository, this workflow,
   this commit. It says nothing about whether the file is correct, safe or fit for a purpose.
-- No reproducible-build claim is made beyond what the workflow shows: a second build of the
+- Only the wheel is reproducible, and only as far as the workflow shows: a second build of the
   wheel on the same runner gives the same bytes. Nothing is claimed for a build on another
-  machine, and nothing for the sdist.
+  machine. The sdist is not reproducible: two builds of it from the same commit, with the same
+  fixed epoch and the same pinned backend, give different bytes. A rebuilt sdist therefore
+  cannot be checked against the released one by its digest; check the released file itself
+  against `SHA256SUMS` and its attestation.
 - The SBOM lists the dependency versions pip resolved when the release was built. An
   installation made later may resolve others within the ranges in `pyproject.toml`.
 - A green release workflow says that the checks in `ci.yml` passed on the tagged commit. It is
