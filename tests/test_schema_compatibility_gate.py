@@ -230,6 +230,24 @@ def test_nested_contract_changes_are_breaking(label: str, mutate) -> None:
             "$.minLength",
         ),
         (
+            "add a root const null",
+            lambda s: s[_REGISTRY_ENTRY].update(const=None),
+            "top_level_const_changed",
+            "$.const",
+        ),
+        (
+            "add a root enum null",
+            lambda s: s[_REGISTRY_ENTRY].update(enum=None),
+            "top_level_enum_changed",
+            "$.enum",
+        ),
+        (
+            "add a root minLength null",
+            lambda s: s[_REGISTRY_ENTRY].update(minLength=None),
+            "top_level_minLength_changed",
+            "$.minLength",
+        ),
+        (
             "add a root if",
             lambda s: s[_REGISTRY_ENTRY].update({"if": {"required": ["anchor"]}, "then": {"required": ["signature"]}}),
             "keyword_not_compared",
