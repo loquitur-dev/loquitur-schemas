@@ -6,11 +6,12 @@ semantic versioning once the public API stabilizes.
 
 ## [0.1.1]
 
-A documentation release of the 0.1 preview, with one fix of the text output of
-`loquitur-schema-validate`. It corrects and adds text, and adds release and repository checks; it
-changes no rule, schema, reason-code catalog, vocabulary, corpus, vector or verifier behavior. The
-package version is 0.1.1; the code of the package differs from 0.1.0 in that number, in the fix
-listed under "Fixed" and in the docstrings of three modules listed under "Errata". `ERRATA.md` lists
+A documentation release of the 0.1 preview, with two fixes: the text output of
+`loquitur-schema-validate`, and the schema compatibility gate. It corrects and adds text, and adds
+release and repository checks; it changes no rule, schema, reason-code catalog, vocabulary,
+corpus, vector or verifier behavior. The package version is 0.1.1; the code of the package
+differs from 0.1.0 in that number, in the fixes listed under "Fixed" and in the docstrings of
+three modules listed under "Errata". `ERRATA.md` lists
 the errata of this release. `CONFORMANCE_CONSUMER.json` still names `loquitur-protocol-0.1.0` and
 the release set `loquitur-release-set-0.1.0`: release 0.1.1 of the protocol changes no normative
 artifact, and the corpus is the same.
@@ -96,6 +97,13 @@ a vocabulary or a vector.
   a Windows code page, end the command with a traceback. The exit status was and is `1` for a
   document the schema rejects, and the `--json` output is unchanged.
   `tests/test_cli_output_escaping.py` holds each case.
+- `python -m loquitur.schemas.compatibility`: the gate compares each schema's `$id` and its root
+  as it compares a nested schema, and reports as breaking a `$schema` other than Draft 2020-12 and
+  any keyword it does not compare, at the root or nested, such as `not`, `$ref`, `if` or
+  `minProperties`. It reported before `schema compatibility ok` and exited `0` for a changed `$id`,
+  a root `oneOf` or such a keyword, which it did not read. The bundled schemas give the same result
+  as before, and the baseline is unchanged. `tests/test_schema_compatibility_gate.py` holds each
+  case.
 
 ### Security
 - `SECURITY.md` and `threat-model.md` §15 of the protocol: the private key of the demo
