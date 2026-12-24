@@ -47,3 +47,13 @@ These correct the text of release 0.1.0.
   `json.loads` or built in memory can pass it and still be refused when read from a file. The
   earlier example decoded the document with `json.loads`. `tests/test_object_api_boundary.py`
   holds three such values.
+- `src/loquitur/schemas/compatibility.py`: the module docstring gives, as an example of a
+  breaking change, widening the grammar of an algorithm or key-type identifier, which the gate's
+  tests make. The earlier example spoke of adding Ed25519 to an algorithm enum that 0.1 schemas
+  must reject; the schemas have no such enum and admit any well-formed identifier, as
+  `trust-registry-authorization.md` §10 of the protocol says.
+- `src/loquitur/schemas/verdict_grounds.py`: the docstrings say that
+  `verification_summary.schema.json` carries VG-1 and, through the enum that closes the entries
+  of `reason_codes` to the catalog's codes, VG-2, as `verdict-grounds.md` states, and that the
+  other five rules are applied by this module alone. The earlier text said the schema carries
+  VG-1 only.

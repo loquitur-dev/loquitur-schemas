@@ -7,11 +7,11 @@ The gate is scoped to the published schema package: it does not compare OpenAPI 
 any implementation's internal schemas.
 
 Each property's contract is frozen to its full depth, nested ``properties``, ``required``,
-``items`` and ``oneOf`` included, so deleting the v2 signature branch, adding Ed25519 to an
-algorithm enum the protocol specification says 0.1 schemas must reject, widening
-``public_key_hex`` to ``^.*$`` or emptying a trust entry's ``required`` list is each a
-breaking change. ``tests/test_schema_compatibility_gate.py`` holds the gate to each of these
-by mutation.
+``items`` and ``oneOf`` included, so deleting the v2 signature branch, widening the grammar of
+an algorithm or key-type identifier (the schemas admit any well-formed identifier and leave
+support to the verifier's allowlist), widening ``public_key_hex`` to ``^.*$`` or emptying a
+trust entry's ``required`` list is each a breaking change.
+``tests/test_schema_compatibility_gate.py`` holds the gate to each of these by mutation.
 """
 
 from __future__ import annotations
