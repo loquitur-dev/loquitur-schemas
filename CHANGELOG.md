@@ -107,13 +107,15 @@ a vocabulary or a vector.
   any keyword it does not compare, at the root or nested, such as `not`, `$ref`, `if` or
   `minProperties`. It reported before `schema compatibility ok` and exited `0` for a changed `$id`,
   a root `oneOf` or such a keyword, which it did not read. The bundled schemas give the same result
-  as before, and the baseline is unchanged. `tests/test_schema_compatibility_gate.py` holds each
-  case.
+  as before, and the baseline is unchanged. A root keyword whose value is `null`, such as
+  `const: null`, is compared as present. `tests/test_schema_compatibility_gate.py` holds each case.
 - `python -m loquitur.schemas.typescript`: a property schema with no `const`, `enum`, `type` or
   `oneOf` stops the generator with `TypeScriptGenerationError`, as its docstring said, instead of
   being declared `unknown` with nothing reported. A `oneOf` is still declared `unknown`, on
   purpose, and the docstring and the README now say so: in the bundled schemas that is
-  `RegistryEntry.signature` alone. The declarations generated from the bundled schemas, and
+  `RegistryEntry.signature` alone. `status` and `verdict` are held to the same rule, and take the
+  names `VerificationStatus` and `RegistryVerdict` only where their schema admits exactly those
+  values. The declarations generated from the bundled schemas, and
   the copy `loquitur-verify-ts` locks, are unchanged.
 
 ### Security

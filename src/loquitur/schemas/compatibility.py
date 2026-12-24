@@ -355,7 +355,8 @@ def _compare_schema_contract(
     findings: list[CompatibilityFinding] = []
     root_keys = sorted((set(baseline) | set(current)) - (_ROOT_MEMBERS - {"$id", "type", "additionalProperties"}))
     for key in root_keys:
-        if baseline.get(key) != current.get(key):
+        # A keyword whose value is null (`const: null`) is present: presence is compared, then the value.
+        if (key in baseline) != (key in current) or baseline.get(key) != current.get(key):
             findings.append(
                 CompatibilityFinding(
                     severity=BREAKING,

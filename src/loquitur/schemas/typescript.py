@@ -207,17 +207,21 @@ def _render_interface(interface_name: str, schema: Mapping[str, Any]) -> list[st
                 f"property {property_name!r} in {interface_name} is not a JSON Schema object"
             )
         optional = "" if property_name in required_set else "?"
+        # The schema is mapped first, so one that cannot be is refused whatever the property is called.
+        rendered = _schema_to_typescript(property_schema)
         if property_name == "status" and interface_name in {"VerificationReceipt", "VerificationSummary"}:
-            rendered = "VerificationStatus"
+            rendered = _named_union(rendered, "VerificationStatus", VERIFICATION_STATUSES)
         elif property_name == "verdict" and interface_name == "RegistryEntry":
-            # Byte-identical to REGISTRY_VERDICTS, so naming the alias here narrows nothing
-            # and ties the field to the exported RegistryVerdict type.
-            rendered = "RegistryVerdict"
-        else:
-            rendered = _schema_to_typescript(property_schema)
+            rendered = _named_union(rendered, "RegistryVerdict", REGISTRY_VERDICTS)
         lines.append(f"  {_quote_property_name(property_name)}{optional}: {rendered};")
     lines.append("}")
     return lines
+
+
+def _named_union(rendered: str, alias: str, values: Sequence[str]) -> str:
+    """The exported ``alias`` for a property whose schema admits exactly ``values``, which ties the
+    field to that type and narrows nothing; for any other schema, the type the schema gives."""
+    return alias if set(rendered.split(" | ")) == set(_literal_union(values).split(" | ")) else rendered
 
 
 def _schema_to_typescript(schema: Mapping[str, Any]) -> str:
