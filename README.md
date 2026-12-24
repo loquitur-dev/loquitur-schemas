@@ -256,7 +256,9 @@ Without `--output`, or with `--output -`, the declarations go to stdout. The com
 when the declarations are written and `64` on a usage error or an output path it cannot write.
 The repository keeps a reference copy at `src/loquitur/schemas/types/loquitur-protocol.d.ts`,
 and the tests hold it to the generator. The declarations describe the schemas; they are not a
-TypeScript SDK.
+TypeScript SDK. The generator does not map `oneOf` to a union: a property whose schema is a
+`oneOf` of shapes is declared `unknown`, which in these schemas is `RegistryEntry.signature`
+alone, and a schema it cannot map otherwise stops it with `TypeScriptGenerationError`.
 
 ## Check schema compatibility
 

@@ -216,3 +216,16 @@ def test_a_missing_compiler_skips_by_default_and_fails_when_required(tmp_path: P
     required = _run_compile_test_without_a_compiler(tmp_path / "required", require=True)
     assert required.returncode == 1 and "1 failed" in required.stdout, required.stdout + required.stderr
     assert REQUIRE_TSC_ENV in required.stdout
+
+
+def test_only_a_one_of_is_declared_unknown_and_a_schema_with_nothing_to_map_is_refused() -> None:
+    """``oneOf`` is declared ``unknown`` on purpose, and only ``RegistryEntry.signature`` uses it; a
+    property schema with no const, enum, type or oneOf raises the documented error instead."""
+    from loquitur.schemas.typescript import TypeScriptGenerationError, _schema_to_typescript
+
+    unknown = [line.strip() for line in generate_typescript_declarations().splitlines() if line.endswith(": unknown;")]
+    assert unknown == ["signature?: unknown;"]
+    assert _schema_to_typescript({"oneOf": [{"type": "null"}, {"type": "object"}]}) == "unknown"
+    for schema in ({}, {"description": "no shape"}, {"not": {"type": "null"}}, {"anyOf": [{"type": "string"}]}):
+        with pytest.raises(TypeScriptGenerationError, match="no const, enum, type or oneOf"):
+            _schema_to_typescript(schema)
