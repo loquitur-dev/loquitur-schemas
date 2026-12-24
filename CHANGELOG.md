@@ -6,8 +6,9 @@ semantic versioning once the public API stabilizes.
 
 ## [0.1.1]
 
-A documentation release of the 0.1 preview, with two fixes: the text output of
-`loquitur-schema-validate`, and the schema compatibility gate. It corrects and adds text, and adds
+A documentation release of the 0.1 preview, with three fixes: the text output of
+`loquitur-schema-validate`, the schema compatibility gate, and the TypeScript generator's refusal
+of a schema it cannot map. It corrects and adds text, and adds
 release and repository checks; it changes no rule, schema, reason-code catalog, vocabulary,
 corpus, vector or verifier behavior. The package version is 0.1.1; the code of the package
 differs from 0.1.0 in that number, in the fixes listed under "Fixed" and in the docstrings of
@@ -104,6 +105,12 @@ a vocabulary or a vector.
   a root `oneOf` or such a keyword, which it did not read. The bundled schemas give the same result
   as before, and the baseline is unchanged. `tests/test_schema_compatibility_gate.py` holds each
   case.
+- `python -m loquitur.schemas.typescript`: a property schema with no `const`, `enum`, `type` or
+  `oneOf` stops the generator with `TypeScriptGenerationError`, as its docstring said, instead of
+  being declared `unknown` with nothing reported. A `oneOf` is still declared `unknown`, on
+  purpose, and the docstring and the README now say so: in the bundled schemas that is
+  `RegistryEntry.signature` alone. The declarations generated from the bundled schemas, and
+  the copy `loquitur-verify-ts` locks, are unchanged.
 
 ### Security
 - `SECURITY.md` and `threat-model.md` §15 of the protocol: the private key of the demo

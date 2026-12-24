@@ -85,8 +85,14 @@ def load_typescript_declaration_manifest(
 def generate_typescript_declarations() -> str:
     """Return the TypeScript declarations of every bundled public schema.
 
+    A property whose schema is a ``oneOf`` of shapes and carries no ``const``, ``enum`` or
+    ``type`` of its own is declared ``unknown``: the generator does not map ``oneOf`` to a
+    union. In the bundled schemas that is ``RegistryEntry.signature`` alone, whose shape the
+    schema and the verifiers hold.
+
     Raises:
-        TypeScriptGenerationError: If a bundled schema uses a construct the generator does not map.
+        TypeScriptGenerationError: If a bundled schema uses a construct the generator does not map,
+            a schema with no ``const``, ``enum``, ``type`` or ``oneOf`` among them.
     """
     lines: list[str] = [
         "// Generated from loquitur-schemas bundled JSON Schemas.",
@@ -227,7 +233,10 @@ def _schema_to_typescript(schema: Mapping[str, Any]) -> str:
         return _dedupe_union(_single_type_to_typescript(item, schema) for item in schema_type)
     if isinstance(schema_type, str):
         return _single_type_to_typescript(schema_type, schema)
-    return "unknown"
+    if isinstance(schema.get("oneOf"), list):
+        # Declared, not mapped: see generate_typescript_declarations.
+        return "unknown"
+    raise TypeScriptGenerationError(f"schema has no const, enum, type or oneOf to map: {sorted(schema)}")
 
 
 def _single_type_to_typescript(schema_type: str, schema: Mapping[str, Any]) -> str:
