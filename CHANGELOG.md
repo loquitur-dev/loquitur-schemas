@@ -9,10 +9,11 @@ semantic versioning once the public API stabilizes.
 A documentation release of the 0.1 preview, with one fix of the text output of
 `loquitur-schema-validate`. It corrects and adds text, and adds release and repository checks; it
 changes no rule, schema, reason-code catalog, vocabulary, corpus, vector or verifier behavior. The
-package version is 0.1.1; the code of the package differs from 0.1.0 in that number and in the
-fix listed under "Fixed". `ERRATA.md` lists the errata of this release. `CONFORMANCE_CONSUMER.json`
-still names `loquitur-protocol-0.1.0` and the release set `loquitur-release-set-0.1.0`: release
-0.1.1 of the protocol changes no normative artifact, and the corpus is the same.
+package version is 0.1.1; the code of the package differs from 0.1.0 in that number, in the fix
+listed under "Fixed" and in the docstrings of two modules listed under "Errata". `ERRATA.md` lists
+the errata of this release. `CONFORMANCE_CONSUMER.json` still names `loquitur-protocol-0.1.0` and
+the release set `loquitur-release-set-0.1.0`: release 0.1.1 of the protocol changes no normative
+artifact, and the corpus is the same.
 
 ### Errata
 These corrections change wording only. None changes behavior, a schema, the reason-code catalog,
@@ -44,6 +45,16 @@ a vocabulary or a vector.
   `json.loads` or built in memory can pass it and still be refused when read from a file. The
   earlier example decoded the document with `json.loads`. `tests/test_object_api_boundary.py`
   holds three such values.
+- `src/loquitur/schemas/compatibility.py`: the module docstring gives, as an example of a
+  breaking change, widening the grammar of an algorithm or key-type identifier, which the gate's
+  tests make. The earlier example spoke of adding Ed25519 to an algorithm enum that 0.1 schemas
+  must reject; the schemas have no such enum and admit any well-formed identifier, as
+  `trust-registry-authorization.md` §10 of the protocol says.
+- `src/loquitur/schemas/verdict_grounds.py`: the docstrings say that
+  `verification_summary.schema.json` carries VG-1 and, through the enum that closes the entries
+  of `reason_codes` to the catalog's codes, VG-2, as `verdict-grounds.md` states, and that the
+  other five rules are applied by this module alone. The earlier text said the schema carries
+  VG-1 only.
 
 ### Changed
 - `SECURITY.md`: the response times are set for one maintainer with no deputy; during an

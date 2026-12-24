@@ -5,19 +5,22 @@ or that contradicts the codes it cites (``AUTHORIZATION_ISSUER_KEY_REVOKED``, of
 ``fail``, beside ``status: "pass"``), does not conform. The verdict follows from the grounds
 it cites, so a reader can check it instead of taking it on trust.
 
-The module applies the seven rules VG-1 to VG-7 of verdict-grounds.md. Only VG-1, that
-``reason_codes`` is present, non-empty and free of duplicates, also lives in
-``verification_summary.schema.json``. The other six are here alone, for two reasons.
+The module applies the seven rules VG-1 to VG-7 of verdict-grounds.md. Two of them also live
+in ``verification_summary.schema.json``: that ``reason_codes`` is present, non-empty and free
+of duplicates (VG-1), and that every cited code is in the catalog (VG-2), through the enum that
+closes the entries of ``reason_codes`` to the catalog's codes. The other five are here alone,
+for two reasons.
 
-Five of them need the reason-code catalog, which holds each code's severity and which no
-schema language can reach from the document: every cited code is in the catalog (VG-2), the
+Four of them need the reason-code catalog, which holds each code's severity and which no
+schema language can reach from the document (VG-2 needs it too, and the schema carries it only
+as a copy of the catalog's codes, which this module checks against the catalog itself): the
 status equals the mapped maximum severity of the cited codes (VG-3), a ``pass`` cites at
 least one ``info``-severity code (VG-4), every cited code of an actionable severity
 (``fail`` or ``review``) carries a ``reason_context`` entry saying what to act on (VG-6),
 because a bare code names neither the key nor the instant the reader has to fix, and
 every code a ``reason_context`` entry cites is in the catalog (VG-7).
 
-The sixth, VG-5 -- that a ``pass`` carries non-empty ``key_checks`` -- can be expressed in
+The fifth, VG-5 -- that a ``pass`` carries non-empty ``key_checks`` -- can be expressed in
 JSON Schema with ``if``/``then``, but not in this project's schemas.
 ``loquitur.schemas.validator`` accepts a closed set of nineteen keywords and rejects
 anything else; ``if``, ``then``, ``$ref`` and ``minProperties`` are outside it. A dialect
@@ -189,13 +192,13 @@ def _identity(entry: object) -> str:
 def verdict_grounds_errors(summary: Mapping[str, object], catalog: ReasonCodesCatalog | None = None) -> list[str]:
     """Return the LCP-0008 rule violations in ``summary``; empty means conforming.
 
-    This checks the three rules JSON Schema cannot carry, plus the two context rules: that
-    actionable codes carry context, and that a context entry cites a code the catalog
-    defines. It also checks VG-1 (``reason_codes`` is present, non-empty and free of
-    duplicates), which the schema enforces too: a caller may reach this function without
-    validating against the schema first, and verdict-grounds.md requires a conforming
-    checker to apply the rule independently of schema validation. Run both checks; each
-    covers what the other cannot.
+    This checks the five rules the schema does not carry: VG-3 to VG-5, and the two context
+    rules, that actionable codes carry context (VG-6) and that a context entry cites a code
+    the catalog defines (VG-7). It also checks VG-1 (``reason_codes`` is present, non-empty
+    and free of duplicates) and VG-2 (every cited code is in the catalog), which the schema
+    enforces too: a caller may reach this function without validating against the schema
+    first, and verdict-grounds.md requires a conforming checker to apply VG-1 independently
+    of schema validation. Run both checks; each covers what the other cannot.
 
     Errors are returned rather than raised so that a caller can report every violation at
     once. The exceptions are the two preconditions the specification says terminate the
