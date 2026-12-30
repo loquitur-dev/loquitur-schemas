@@ -4,7 +4,7 @@ All notable changes to `loquitur-schemas` are documented in this file.
 The format follows Keep a Changelog conventions; the project targets
 semantic versioning once the public API stabilizes.
 
-## [0.1.1]
+## [0.1.1] - 2026-12-31
 
 A documentation release of the 0.1 preview, with three fixes: the text output of
 `loquitur-schema-validate`, the schema compatibility gate, and the TypeScript generator's refusal
